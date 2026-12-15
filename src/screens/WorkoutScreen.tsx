@@ -4,6 +4,8 @@ import type { SetEntry, Workout, WorkoutExercise } from '../types'
 import { Card, ConfirmButton, ScreenTitle, btn } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { Stepper } from '../components/Stepper'
+import { ActivityCard } from '../components/ActivityCard'
+import { SyncBadge } from '../components/SyncBadge'
 import { unlockAudio, type RestState } from '../components/RestTimer'
 import { formatClock, formatDate, formatDuration, formatVolume } from '../lib/format'
 import { findNewRecords, formatSets, lastPerformance, personalRecords, workoutVolume, type NewRecord } from '../lib/stats'
@@ -216,7 +218,7 @@ function ExerciseCard({
 }
 
 function DayPicker() {
-  const { data, update } = useStore()
+  const { data, update, auth } = useStore()
   const lastByDay = (dayId: string) => [...data.workouts].filter((w) => w.dayId === dayId).sort((a, b) => b.startedAt - a.startedAt)[0]
 
   // podpowiadamy dzień, który był robiony najdawniej
@@ -224,10 +226,18 @@ function DayPicker() {
 
   return (
     <div>
-      <div className="flex items-center gap-1.5 px-1 pt-2 text-sm font-extrabold tracking-tight text-accent">
-        <Icon name="dumbbell" className="size-4" /> Liftnote
+      <div className="flex items-center justify-between px-1 pt-2">
+        <div className="flex items-center gap-1.5 text-sm font-extrabold tracking-tight text-accent">
+          <span className="grid size-6 place-items-center rounded-lg bg-accent text-accent-ink">
+            <Icon name="dumbbell" className="size-4" />
+          </span>
+          Liftnote
+        </div>
+        {auth.user && <SyncBadge compact />}
       </div>
-      <ScreenTitle title="Trening" subtitle={formatDate(Date.now(), true)} />
+      <ScreenTitle title={greeting()} subtitle={formatDate(Date.now(), true)} />
+      {data.workouts.length > 0 && <ActivityCard />}
+      {data.days.length > 0 && <h2 className="mb-2 px-1 text-sm font-bold uppercase tracking-wide text-muted">Wybierz dzień</h2>}
       {data.days.length === 0 && (
         <Card className="text-center text-muted">Nie masz jeszcze planu. Dodaj dzień w zakładce „Plan”.</Card>
       )}
@@ -260,6 +270,14 @@ function DayPicker() {
       </div>
     </div>
   )
+}
+
+function greeting(): string {
+  const h = new Date().getHours()
+  if (h < 5) return 'Nocny trening?'
+  if (h < 12) return 'Dzień dobry'
+  if (h < 18) return 'Cześć'
+  return 'Dobry wieczór'
 }
 
 function Summary({ workout, records, onClose }: { workout: Workout; records: NewRecord[]; onClose: () => void }) {

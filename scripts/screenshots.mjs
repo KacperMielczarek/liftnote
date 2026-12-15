@@ -4,7 +4,7 @@ import { chromium, devices } from 'playwright'
 import { execSync } from 'node:child_process'
 import { mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs'
 
-const URL = process.argv[2] ?? 'http://localhost:4173/liftnote/'
+const URL = process.argv[2] ?? 'http://localhost:4173/'
 const OUT = 'docs'
 mkdirSync(OUT, { recursive: true })
 const phone = { ...devices['iPhone 13'], deviceScaleFactor: 2 }
