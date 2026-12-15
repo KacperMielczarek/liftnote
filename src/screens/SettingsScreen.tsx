@@ -5,6 +5,8 @@ import { Card, ConfirmButton, ScreenTitle, btn } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { downloadBackup, parseBackup } from '../lib/storage'
 import { demoHistory, emptyData } from '../lib/sampleData'
+import { cloudEnabled } from '../lib/supabase'
+import { SyncBadge } from '../components/SyncBadge'
 
 const THEMES: [Theme, string][] = [
   ['system', 'Jak system'],
@@ -13,7 +15,7 @@ const THEMES: [Theme, string][] = [
 ]
 
 export function SettingsScreen() {
-  const { data, update } = useStore()
+  const { data, update, auth, signOut, leaveGuest, syncNow } = useStore()
   const fileRef = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
 
@@ -30,6 +32,39 @@ export function SettingsScreen() {
   return (
     <div className="pb-28">
       <ScreenTitle title="Ustawienia" />
+
+      {cloudEnabled && (
+        <Section title="Konto">
+          {auth.user ? (
+            <>
+              <div className="flex items-center gap-3">
+                <div className="grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft text-lg font-extrabold uppercase text-accent">
+                  {auth.user.email?.[0] ?? <Icon name="user" />}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-bold">{auth.user.email}</div>
+                  <SyncBadge />
+                </div>
+                <button onClick={syncNow} className={btn.ghost} aria-label="Synchronizuj teraz">
+                  <Icon name="refresh" />
+                </button>
+              </div>
+              <ConfirmButton onConfirm={signOut} confirmText="Stuknij ponownie, żeby się wylogować" className={`${btn.secondary} mt-4 w-full`}>
+                <Icon name="logout" /> Wyloguj
+              </ConfirmButton>
+            </>
+          ) : (
+            <>
+              <p className="mb-3 text-sm text-muted">
+                Używasz aplikacji bez konta. Zaloguj się, żeby zapisywać treningi w chmurze i mieć je na każdym urządzeniu. Obecne dane zostaną dołączone do konta.
+              </p>
+              <button onClick={leaveGuest} className={`${btn.primary} !py-3 !text-base`}>
+                <Icon name="user" /> Zaloguj się / załóż konto
+              </button>
+            </>
+          )}
+        </Section>
+      )}
 
       <Section title="Wygląd">
         <div className="grid grid-cols-3 gap-1 rounded-2xl border border-line p-1">
@@ -59,7 +94,9 @@ export function SettingsScreen() {
 
       <Section title="Kopia zapasowa">
         <p className="mb-3 text-sm text-muted">
-          Dane są tylko na tym urządzeniu. Zrób kopię do pliku JSON, żeby przenieść je na inny telefon albo nie stracić ich po wyczyszczeniu przeglądarki.
+          {auth.user
+            ? 'Dane są zapisane na Twoim koncie. Możesz też zrobić kopię do pliku JSON.'
+            : 'Dane są tylko na tym urządzeniu. Zrób kopię do pliku JSON, żeby przenieść je na inny telefon albo nie stracić ich po wyczyszczeniu przeglądarki.'}
         </p>
         <div className="grid grid-cols-2 gap-2">
           <button onClick={() => downloadBackup(data)} className={btn.secondary}>
@@ -100,7 +137,7 @@ export function SettingsScreen() {
       </Section>
 
       <p className="mt-6 text-center text-xs text-muted">
-        Liftnote v1.0 · działa offline · bez konta i bez serwera
+        Liftnote v2.0 · działa offline{auth.user ? ' · synchronizacja w chmurze' : ''}
       </p>
     </div>
   )

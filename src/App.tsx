@@ -6,6 +6,8 @@ import { WorkoutScreen } from './screens/WorkoutScreen'
 import { PlanScreen } from './screens/PlanScreen'
 import { HistoryScreen } from './screens/HistoryScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
+import { AuthScreen, NewPasswordScreen } from './screens/AuthScreen'
+import { cloudEnabled } from './lib/supabase'
 
 // ekran z wykresami ładujemy dopiero przy wejściu – biblioteka wykresów jest duża
 const ProgressScreen = lazy(() => import('./screens/ProgressScreen'))
@@ -21,7 +23,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 ]
 
 export default function App() {
-  const { data } = useStore()
+  const { data, auth } = useStore()
   // proste przełączanie zakładek bez routera – aplikacja ma 5 ekranów
   const [tab, setTab] = useState<Tab>('workout')
   const [rest, setRest] = useState<RestState | null>(null)
@@ -30,6 +32,13 @@ export default function App() {
   const go = (t: Tab) => {
     setTab(t)
     window.scrollTo(0, 0)
+  }
+
+  // logowanie: dopóki nie wiemy, czy ktoś jest zalogowany, pokazujemy pusty ekran
+  if (cloudEnabled) {
+    if (!auth.ready) return <div className="min-h-dvh" />
+    if (auth.recovery) return <NewPasswordScreen />
+    if (!auth.user && !auth.guest) return <AuthScreen />
   }
 
   return (
