@@ -1,0 +1,75 @@
+import { Suspense, lazy, useCallback, useState } from 'react'
+import { useStore } from './store'
+import { Icon, type IconName } from './components/Icon'
+import { RestTimer, type RestState } from './components/RestTimer'
+import { WorkoutScreen } from './screens/WorkoutScreen'
+import { PlanScreen } from './screens/PlanScreen'
+import { HistoryScreen } from './screens/HistoryScreen'
+import { SettingsScreen } from './screens/SettingsScreen'
+
+// ekran z wykresami ładujemy dopiero przy wejściu – biblioteka wykresów jest duża
+const ProgressScreen = lazy(() => import('./screens/ProgressScreen'))
+
+type Tab = 'workout' | 'plan' | 'history' | 'progress' | 'settings'
+
+const TABS: { id: Tab; label: string; icon: IconName }[] = [
+  { id: 'workout', label: 'Trening', icon: 'dumbbell' },
+  { id: 'plan', label: 'Plan', icon: 'list' },
+  { id: 'history', label: 'Historia', icon: 'history' },
+  { id: 'progress', label: 'Postępy', icon: 'chart' },
+  { id: 'settings', label: 'Ustawienia', icon: 'settings' },
+]
+
+export default function App() {
+  const { data } = useStore()
+  // proste przełączanie zakładek bez routera – aplikacja ma 5 ekranów
+  const [tab, setTab] = useState<Tab>('workout')
+  const [rest, setRest] = useState<RestState | null>(null)
+  const onRest = useCallback((r: RestState | null) => setRest(r), [])
+
+  const go = (t: Tab) => {
+    setTab(t)
+    window.scrollTo(0, 0)
+  }
+
+  return (
+    <div className="mx-auto min-h-dvh max-w-lg px-4 pt-[env(safe-area-inset-top)]">
+      <main className="pt-3">
+        {tab === 'workout' && <WorkoutScreen onRest={onRest} />}
+        {tab === 'plan' && <PlanScreen />}
+        {tab === 'history' && <HistoryScreen />}
+        {tab === 'progress' && (
+          <Suspense fallback={null}>
+            <ProgressScreen />
+          </Suspense>
+        )}
+        {tab === 'settings' && <SettingsScreen />}
+      </main>
+
+      <RestTimer rest={rest} sound={data.settings.sound} onChange={onRest} />
+
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/85 backdrop-blur-xl">
+        <div className="mx-auto grid h-[4.5rem] max-w-lg grid-cols-5">
+          {TABS.map((t) => {
+            const selected = tab === t.id
+            const live = t.id === 'workout' && data.active && !selected
+            return (
+              <button
+                key={t.id}
+                onClick={() => go(t.id)}
+                aria-current={selected ? 'page' : undefined}
+                className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold ${selected ? 'text-accent' : 'text-muted'}`}
+              >
+                <span className={`grid h-8 w-14 place-items-center rounded-full ${selected ? 'bg-accent-soft' : ''}`}>
+                  <Icon name={t.icon} className="size-6" />
+                </span>
+                {t.label}
+                {live && <span className="absolute right-1/4 top-2 size-2.5 rounded-full bg-accent ring-2 ring-bg" />}
+              </button>
+            )
+          })}
+        </div>
+      </nav>
+    </div>
+  )
+}
