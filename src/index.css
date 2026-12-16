@@ -1,3 +1,9 @@
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
 @import "tailwindcss";
 
 /* Tryb ciemny włączamy klasą "dark" na <html> (patrz store.tsx) */
@@ -5,26 +11,26 @@
 
 /* Kolory aplikacji jako zmienne – inne w trybie jasnym i ciemnym */
 :root {
-  --bg: #f6f6f3;
-  --card: #ffffff;
-  --line: #e7e6e1;
-  --ink: #17171c;
-  --muted: #6e6d78;
-  --accent: #3f7d0b;
+  --bg: #efece4;
+  --card: #f7f5ef;
+  --line: #d6d1c4;
+  --ink: #141413;
+  --muted: #6b675d;
+  --accent: #c93a16;
   --accent-ink: #ffffff;
-  --accent-soft: #eaf5d8;
-  --gold: #b7791f;
+  --accent-soft: #f3ddd3;
+  --gold: #8a6410;
 }
 .dark {
-  --bg: #0b0b0f;
-  --card: #16161d;
-  --line: #262631;
-  --ink: #f2f2f5;
-  --muted: #9b9aa8;
-  --accent: #c4f23a;
-  --accent-ink: #10130a;
-  --accent-soft: #232c12;
-  --gold: #f6c453;
+  --bg: #0f0f0e;
+  --card: #181816;
+  --line: #2c2c28;
+  --ink: #f0ece2;
+  --muted: #98948a;
+  --accent: #ff6a3d;
+  --accent-ink: #160a05;
+  --accent-soft: #2e1a12;
+  --gold: #e8b84a;
 }
 
 @theme {
@@ -37,7 +43,8 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-gold: var(--gold);
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
 }
 
 html, body {
@@ -51,6 +58,10 @@ body {
 }
 button { cursor: pointer; touch-action: manipulation; }
 
+/* Nagłówki i liczby: wąska, mocna czcionka jak na tablicy w siłowni */
+h1, h2, h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; }
+h1 { line-height: 0.95; }
+
 /* Odstęp na dole dla iPhone'ów z paskiem gestów */
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 
@@ -60,3 +71,31 @@ button { cursor: pointer; touch-action: manipulation; }
   100% { transform: scale(1); }
 }
 .animate-pop { animation: pop 0.35s ease-out both; }
+
+/* --- Ruch: wejścia ekranów, fala na mapie aktywności, odhaczanie serii --- */
+@keyframes rise {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes cell-in {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes stamp {
+  0% { transform: scale(1.18); opacity: 0; }
+  60% { transform: scale(0.98); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes tick {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+.animate-rise { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+.animate-cell { animation: cell-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: var(--d, 0ms); }
+.animate-stamp { animation: stamp 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) 0.35s both; }
+.animate-tick { animation: tick 0.3s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise, .animate-cell, .animate-tick, .animate-pop, .animate-stamp { animation: none; }
+}

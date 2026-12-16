@@ -40,7 +40,7 @@ export function HistoryScreen() {
           return (
             <Card key={w.id} className="!p-0">
               <button onClick={() => setOpen(isOpen ? null : w.id)} className="flex w-full items-center gap-3 p-4 text-left">
-                <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent">
+                <div className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
                   <Icon name="dumbbell" className="size-6" />
                 </div>
                 <div className="min-w-0 flex-1">

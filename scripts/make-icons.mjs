@@ -10,7 +10,7 @@ async function render(size, file, padding = 0) {
   await page.setViewportSize({ width: size, height: size })
   const inner = size - padding * 2
   // wersja "maskable" ma tło na całej powierzchni i znak bliżej środka
-  await page.setContent(`<body style="margin:0;background:#0b0b0f;display:grid;place-items:center;height:${size}px">
+  await page.setContent(`<body style="margin:0;background:#0f0f0e;display:grid;place-items:center;height:${size}px">
     <div style="width:${inner}px;height:${inner}px">${svg.replace('<svg ', `<svg width="${inner}" height="${inner}" `)}</div></body>`)
   await page.screenshot({ path: `public/${file}`, omitBackground: padding === 0 })
 }

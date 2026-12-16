@@ -47,7 +47,7 @@ export default function ProgressScreen() {
       <select
         value={currentId}
         onChange={(e) => setSelected(e.target.value)}
-        className="mb-3 w-full appearance-none rounded-2xl border border-line bg-card px-4 py-3.5 text-lg font-bold outline-none"
+        className="mb-3 w-full appearance-none rounded-lg border border-line bg-card px-4 py-3.5 text-lg font-bold outline-none"
         aria-label="Wybierz ćwiczenie"
       >
         {ids.map((id) => (
@@ -60,7 +60,7 @@ export default function ProgressScreen() {
       <Card className="mb-3 !px-2">
         <div className="mb-2 flex items-center justify-between px-2">
           <div>
-            <div className="text-3xl font-extrabold">
+            <div className="font-display text-6xl font-extrabold leading-none">
               {last} <span className="text-base font-semibold text-muted">{unit}</span>
             </div>
             <div className={`text-sm font-semibold ${change >= 0 ? 'text-accent' : 'text-red-500'}`}>
@@ -69,7 +69,7 @@ export default function ProgressScreen() {
             </div>
           </div>
           {isWeight && (
-            <div className="flex rounded-xl border border-line p-0.5 text-sm font-semibold">
+            <div className="flex rounded-md border border-line p-0.5 text-sm font-semibold">
               {(
                 [
                   ['topWeight', 'Ciężar'],

@@ -4,7 +4,7 @@ import { chromium, devices } from 'playwright'
 import { execSync } from 'node:child_process'
 import { mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs'
 
-const URL = process.argv[2] ?? 'http://localhost:4173/liftnote/'
+const URL = process.argv[2] ?? 'http://localhost:4173/'
 const OUT = 'docs'
 mkdirSync(OUT, { recursive: true })
 const phone = { ...devices['iPhone 13'], deviceScaleFactor: 2 }
@@ -23,7 +23,10 @@ for (const scheme of ['dark', 'light']) {
   const ctx = await browser.newContext({ ...phone, colorScheme: scheme })
   const page = await ctx.newPage()
   await loadDemo(page)
-  const shot = (name) => page.screenshot({ path: `${OUT}/${name}-${scheme}.png` })
+  const shot = async (name) => {
+    await page.waitForTimeout(800) // animacje wejścia ekranu
+    await page.screenshot({ path: `${OUT}/${name}-${scheme}.png` })
+  }
 
   await shot('days')
   await page.getByRole('button', { name: 'Zacznij' }).first().click()
@@ -39,7 +42,7 @@ for (const scheme of ['dark', 'light']) {
   await page.getByRole('button', { name: /Dzień A/ }).first().click()
   await shot('history')
   await page.getByRole('button', { name: 'Plan', exact: true }).click()
-  await page.getByRole('button', { name: 'Edytuj' }).nth(1).click()
+  await page.getByRole('button', { name: /Wiosłowanie hantlem/ }).first().click()
   await shot('plan')
   await ctx.close()
 }

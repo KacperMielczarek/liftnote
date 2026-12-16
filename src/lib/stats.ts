@@ -124,3 +124,56 @@ export function progressSeries(workouts: Workout[], exerciseId: string): Progres
       topReps: Math.max(...p.sets.map((s) => s.reps)),
     }))
 }
+
+// --- aktywność (mapa treningów na ekranie startowym) ------------------------
+
+/** Poniedziałek 00:00 tygodnia, w którym leży ts. */
+export function weekStart(ts: number): number {
+  const d = new Date(ts)
+  d.setHours(0, 0, 0, 0)
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  return d.getTime()
+}
+
+function dayKey(ts: number): string {
+  const d = new Date(ts)
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+}
+
+/**
+ * Siatka dni do mapy aktywności: `weeks` kolumn (tygodnie, od najstarszego),
+ * w każdej 7 dni od poniedziałku. Wartość to liczba treningów danego dnia,
+ * a -1 oznacza dzień z przyszłości.
+ */
+export function activityGrid(workouts: Workout[], weeks: number, now = Date.now()): { start: number; counts: number[] }[] {
+  const perDay = new Map<string, number>()
+  for (const w of workouts) perDay.set(dayKey(w.startedAt), (perDay.get(dayKey(w.startedAt)) ?? 0) + 1)
+  const first = new Date(weekStart(now))
+  first.setDate(first.getDate() - 7 * (weeks - 1))
+  const grid: { start: number; counts: number[] }[] = []
+  for (let wk = 0; wk < weeks; wk++) {
+    const start = new Date(first)
+    start.setDate(first.getDate() + wk * 7)
+    const counts: number[] = []
+    for (let i = 0; i < 7; i++) {
+      const day = new Date(start)
+      day.setDate(start.getDate() + i)
+      counts.push(day.getTime() > now ? -1 : (perDay.get(dayKey(day.getTime())) ?? 0))
+    }
+    grid.push({ start: start.getTime(), counts })
+  }
+  return grid
+}
+
+/** Ile tygodni z rzędu był co najmniej jeden trening (bieżący tydzień liczy się, jeśli już był trening). */
+export function weekStreak(workouts: Workout[], now = Date.now()): number {
+  const weeks = new Set(workouts.map((w) => weekStart(w.startedAt)))
+  const cursor = new Date(weekStart(now))
+  if (!weeks.has(cursor.getTime())) cursor.setDate(cursor.getDate() - 7)
+  let streak = 0
+  while (weeks.has(cursor.getTime())) {
+    streak++
+    cursor.setDate(cursor.getDate() - 7)
+  }
+  return streak
+}

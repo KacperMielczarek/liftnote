@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
+import { motion } from 'motion/react'
 import { useStore } from '../store'
 import type { SetEntry, Workout, WorkoutExercise } from '../types'
 import { Card, ConfirmButton, ScreenTitle, btn } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { Stepper } from '../components/Stepper'
+import { ActivityCard } from '../components/ActivityCard'
+import { SyncBadge } from '../components/SyncBadge'
 import { unlockAudio, type RestState } from '../components/RestTimer'
 import { formatClock, formatDate, formatDuration, formatVolume } from '../lib/format'
 import { findNewRecords, formatSets, lastPerformance, personalRecords, workoutVolume, type NewRecord } from '../lib/stats'
@@ -70,7 +73,7 @@ export function WorkoutScreen({ onRest }: { onRest: (rest: RestState | null) => 
         <div className="flex items-center justify-between">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wide text-muted">Trwa trening</div>
-            <div className="text-xl font-extrabold">{active.dayName}</div>
+            <div className="font-display text-3xl font-extrabold uppercase leading-none">{active.dayName}</div>
           </div>
           <div className="text-right">
             <Elapsed since={active.startedAt} />
@@ -79,8 +82,8 @@ export function WorkoutScreen({ onRest }: { onRest: (rest: RestState | null) => 
             </div>
           </div>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${(doneCount / Math.max(1, totalCount)) * 100}%` }} />
+        <div className="mt-2 h-1.5 overflow-hidden rounded-none bg-line">
+          <div className="h-full rounded-none bg-accent transition-[width]" style={{ width: `${(doneCount / Math.max(1, totalCount)) * 100}%` }} />
         </div>
       </div>
 
@@ -122,7 +125,7 @@ function Elapsed({ since }: { since: number }) {
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [])
-  return <div className="text-xl font-bold tabular-nums">{formatClock((now - since) / 1000)}</div>
+  return <div className="font-display text-3xl font-bold leading-none tabular-nums">{formatClock((now - since) / 1000)}</div>
 }
 
 function ExerciseCard({
@@ -148,25 +151,25 @@ function ExerciseCard({
   return (
     <Card className={allDone ? 'border-accent/60' : ''}>
       <div className="mb-3 flex items-start gap-3">
-        <div className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold ${allDone ? 'bg-accent text-accent-ink' : 'bg-accent-soft text-accent'}`}>
+        <div className={`grid size-8 shrink-0 place-items-center rounded-md text-sm font-bold ${allDone ? 'bg-accent text-accent-ink' : 'bg-accent-soft text-accent'}`}>
           {allDone ? <Icon name="check" className="size-4" /> : index + 1}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-bold leading-tight">{ex.name}</h3>
+          <h3 className="text-2xl font-bold leading-none">{ex.name}</h3>
           <div className="mt-0.5 text-sm text-muted">
             Cel: {planned ? `${planned.targetSets} × ${planned.targetReps}` : `${ex.sets.length} serie`}
             {planned && ` · przerwa ${formatClock(planned.restSeconds)}`}
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold">
             {last ? (
-              <span className="rounded-full bg-line/70 px-2.5 py-1">
+              <span className="rounded-sm bg-line/70 px-2.5 py-1">
                 Ostatnio: {formatSets(last.sets, ex.kind)}
               </span>
             ) : (
-              <span className="rounded-full bg-line/70 px-2.5 py-1 text-muted">Pierwszy raz</span>
+              <span className="rounded-sm bg-line/70 px-2.5 py-1 text-muted">Pierwszy raz</span>
             )}
             {ex.kind === 'weight' && rec.maxWeight > 0 && (
-              <span className="flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-gold">
+              <span className="flex items-center gap-1 rounded-sm bg-gold/15 px-2.5 py-1 text-gold">
                 <Icon name="trophy" className="size-3.5" /> {rec.maxWeight} kg
               </span>
             )}
@@ -176,7 +179,7 @@ function ExerciseCard({
 
       <div className="-mx-2 space-y-1.5">
         {ex.sets.map((s, j) => (
-          <div key={j} className={`flex items-center gap-1.5 rounded-2xl p-1 transition ${s.done ? 'bg-accent-soft' : ''}`}>
+          <div key={j} className={`flex items-center gap-1.5 rounded-md border-l-[3px] p-1 transition ${s.done ? 'border-accent bg-accent-soft' : 'border-transparent'}`}>
             <span className="w-4 shrink-0 text-center text-sm font-bold text-muted">{j + 1}</span>
             {ex.kind === 'weight' && (
               <Stepper value={s.weight} step={2.5} suffix="kg" label={`Seria ${j + 1} ciężar`} onChange={(v) => onSet(j, { weight: v })} />
@@ -188,17 +191,19 @@ function ExerciseCard({
               label={`Seria ${j + 1} ${repsLabel}`}
               onChange={(v) => onSet(j, { reps: v })}
             />
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.88 }}
+              transition={{ type: 'spring', stiffness: 600, damping: 22 }}
               onClick={() => onToggle(j)}
               aria-pressed={s.done}
               aria-label={`Seria ${j + 1} zrobiona`}
-              className={`grid h-14 w-[52px] shrink-0 place-items-center rounded-2xl border-2 transition active:scale-90 ${
+              className={`grid h-14 w-[52px] shrink-0 place-items-center rounded-lg border-2 transition ${
                 s.done ? 'border-accent bg-accent text-accent-ink' : 'border-line text-muted'
               }`}
             >
-              <Icon name="check" className="size-7" />
-            </button>
+              <Icon name="check" className={`size-7 ${s.done ? 'animate-tick' : ''}`} />
+            </motion.button>
           </div>
         ))}
       </div>
@@ -216,35 +221,41 @@ function ExerciseCard({
 }
 
 function DayPicker() {
-  const { data, update } = useStore()
+  const { data, update, auth } = useStore()
   const lastByDay = (dayId: string) => [...data.workouts].filter((w) => w.dayId === dayId).sort((a, b) => b.startedAt - a.startedAt)[0]
 
   // podpowiadamy dzień, który był robiony najdawniej
   const suggested = [...data.days].sort((a, b) => (lastByDay(a.id)?.startedAt ?? 0) - (lastByDay(b.id)?.startedAt ?? 0))[0]
 
   return (
-    <div>
-      <div className="flex items-center gap-1.5 px-1 pt-2 text-sm font-extrabold tracking-tight text-accent">
-        <Icon name="dumbbell" className="size-4" /> Liftnote
+    <div className="pb-28">
+      <div className="flex items-center justify-between px-1 pt-2">
+        <div className="flex items-center gap-2 font-display text-lg font-extrabold uppercase tracking-wider">
+          <span className="size-3 bg-accent" />
+          Liftnote
+        </div>
+        {auth.user && <SyncBadge compact />}
       </div>
-      <ScreenTitle title="Trening" subtitle={formatDate(Date.now(), true)} />
+      <ScreenTitle title={dayName()} subtitle={formatDate(Date.now(), true).replace(/^[^,]+, /, "")} />
+      {data.workouts.length > 0 && <ActivityCard />}
+      {data.days.length > 0 && <h2 className="mb-2 px-1 text-base font-semibold text-muted">Wybierz dzień</h2>}
       {data.days.length === 0 && (
         <Card className="text-center text-muted">Nie masz jeszcze planu. Dodaj dzień w zakładce „Plan”.</Card>
       )}
       <div className="space-y-3">
-        {data.days.map((day) => {
+        {data.days.map((day, di) => {
           const last = lastByDay(day.id)
           const isNext = day.id === suggested?.id
           return (
-            <Card key={day.id} className={isNext ? 'border-accent/60' : ''}>
+            <Card key={day.id} className={`animate-rise ${isNext ? 'border-accent/60' : ''}`} style={{ '--d': `${120 + di * 80}ms` } as React.CSSProperties}>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h2 className="text-2xl font-extrabold">{day.name}</h2>
+                  <h2 className="text-4xl font-extrabold leading-none">{day.name}</h2>
                   <p className="text-sm text-muted">
                     {day.exercises.length} ćwiczeń · {last ? `ostatnio ${formatDate(last.startedAt)}` : 'jeszcze nie robiony'}
                   </p>
                 </div>
-                {isNext && <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent">Następny</span>}
+                {isNext && <span className="rounded-sm bg-accent px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-accent-ink">Następny</span>}
               </div>
               <p className="mt-2 line-clamp-2 text-sm text-muted">{day.exercises.map((e) => e.name).join(' · ')}</p>
               <button
@@ -262,9 +273,16 @@ function DayPicker() {
   )
 }
 
+function dayName(): string {
+  return new Date().toLocaleDateString('pl-PL', { weekday: 'long' })
+}
+
 function Summary({ workout, records, onClose }: { workout: Workout; records: NewRecord[]; onClose: () => void }) {
   const recordLabel = (r: NewRecord) =>
     r.type === 'weight' ? `${r.value} kg` : r.type === '1rm' ? `szac. 1RM ${r.value} kg` : `${r.value} powt.`
+  useEffect(() => {
+    if (records.length) navigator.vibrate?.([30, 60, 30, 60, 90])
+  }, [records.length])
   return (
     <div className="pt-6">
       <div className="animate-pop mx-auto mb-4 grid size-20 place-items-center rounded-full bg-accent text-accent-ink">
@@ -274,22 +292,22 @@ function Summary({ workout, records, onClose }: { workout: Workout; records: New
       <p className="mb-6 text-center text-muted">{workout.dayName} · {formatDate(workout.startedAt)}</p>
 
       <div className="mb-4 grid grid-cols-3 gap-2">
-        <div className="rounded-2xl border border-line bg-card p-3 text-center">
+        <div className="rounded-lg border border-line bg-card p-3 text-center">
           <div className="text-xl font-bold">{formatDuration((workout.finishedAt ?? 0) - workout.startedAt)}</div>
           <div className="text-xs text-muted">czas</div>
         </div>
-        <div className="rounded-2xl border border-line bg-card p-3 text-center">
+        <div className="rounded-lg border border-line bg-card p-3 text-center">
           <div className="text-xl font-bold">{countDoneSets(workout)}</div>
           <div className="text-xs text-muted">serii</div>
         </div>
-        <div className="rounded-2xl border border-line bg-card p-3 text-center">
+        <div className="rounded-lg border border-line bg-card p-3 text-center">
           <div className="text-xl font-bold">{formatVolume(workoutVolume(workout))}</div>
           <div className="text-xs text-muted">objętość</div>
         </div>
       </div>
 
       {records.length > 0 && (
-        <Card className="mb-4 border-gold/50 bg-gold/10">
+        <Card className="animate-stamp mb-4 border-gold/60 bg-gold/10">
           <div className="mb-2 flex items-center gap-2 font-extrabold text-gold">
             <Icon name="trophy" className="size-6" /> {records.length === 1 ? 'Nowy rekord!' : `Nowe rekordy: ${records.length}`}
           </div>

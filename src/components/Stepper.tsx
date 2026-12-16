@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import { Icon } from './Icon'
 
 /**
@@ -22,10 +23,10 @@ export function Stepper({
   // podczas wpisywania trzymamy surowy tekst, żeby dało się wpisać np. "62,"
   const [text, setText] = useState<string | null>(null)
   return (
-    <div className="flex min-w-0 flex-1 items-stretch overflow-hidden rounded-2xl border border-line bg-bg">
-      <button type="button" onClick={() => set(value - step)} className="grid w-9 shrink-0 place-items-center text-muted active:bg-line" aria-label={`${label} mniej`}>
+    <div className="flex min-w-0 flex-1 items-stretch overflow-hidden rounded-lg border border-line bg-bg">
+      <motion.button type="button" whileTap={{ scale: 0.82 }} transition={{ type: 'spring', stiffness: 600, damping: 20 }} onClick={() => set(value - step)} className="grid w-9 shrink-0 place-items-center text-muted active:bg-line" aria-label={`${label} mniej`}>
         <Icon name="minus" className="size-5" />
-      </button>
+      </motion.button>
       <label className="flex min-w-0 flex-1 flex-col items-center justify-center py-1">
         <input
           inputMode="decimal"
@@ -37,14 +38,14 @@ export function Stepper({
             const n = parseFloat(e.target.value.replace(',', '.'))
             set(Number.isFinite(n) ? n : 0)
           }}
-          className="w-full bg-transparent text-center text-lg font-bold outline-none"
+          className="w-full bg-transparent text-center font-display text-3xl font-bold leading-none outline-none"
           aria-label={label}
         />
         <span className="-mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">{suffix}</span>
       </label>
-      <button type="button" onClick={() => set(value + step)} className="grid w-9 shrink-0 place-items-center text-muted active:bg-line" aria-label={`${label} więcej`}>
+      <motion.button type="button" whileTap={{ scale: 0.82 }} transition={{ type: 'spring', stiffness: 600, damping: 20 }} onClick={() => set(value + step)} className="grid w-9 shrink-0 place-items-center text-muted active:bg-line" aria-label={`${label} więcej`}>
         <Icon name="plus" className="size-5" />
-      </button>
+      </motion.button>
     </div>
   )
 }
