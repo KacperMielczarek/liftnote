@@ -15,7 +15,7 @@ export function ActivityCard() {
   const volume = thisWeek.reduce((sum, w) => sum + workoutVolume(w), 0)
 
   return (
-    <div className="mb-4 overflow-hidden rounded-3xl border border-line bg-card">
+    <div className="mb-4 overflow-hidden rounded-xl border border-line bg-card">
       <div className="grid grid-cols-3 divide-x divide-line border-b border-line">
         <Metric value={thisWeek.length} label="w tym tygodniu" />
         <Metric

@@ -46,7 +46,7 @@ export function PlanScreen() {
               <input
                 value={day.name}
                 onChange={(e) => changeDay(day.id, (x) => ({ ...x, name: e.target.value }))}
-                className="min-w-0 flex-1 rounded-xl bg-transparent px-1 py-1 text-2xl font-extrabold outline-none focus:bg-bg"
+                className="min-w-0 flex-1 rounded-md bg-transparent px-1 py-1 font-display text-3xl font-bold uppercase outline-none focus:bg-bg"
                 aria-label="Nazwa dnia"
               />
               <button onClick={() => update((d) => ({ ...d, days: move(d.days, dayIndex, -1) }))} className={btn.ghost} aria-label="Dzień wyżej">
@@ -129,7 +129,7 @@ function ExerciseEditor({
 }) {
   const set = (patch: Partial<Exercise>) => onChange({ ...exercise, ...patch })
   return (
-    <div className="space-y-3 rounded-2xl bg-bg p-3">
+    <div className="space-y-3 rounded-lg bg-bg p-3">
       <label className="block">
         <span className="mb-1 block text-xs font-semibold text-muted">Nazwa</span>
         <input autoFocus value={exercise.name} onChange={(e) => set({ name: e.target.value })} className={input} />
@@ -137,7 +137,7 @@ function ExerciseEditor({
 
       <div>
         <span className="mb-1 block text-xs font-semibold text-muted">Rodzaj</span>
-        <div className="grid grid-cols-3 gap-1 rounded-xl border border-line p-1">
+        <div className="grid grid-cols-3 gap-1 rounded-md border border-line p-1">
           {(Object.keys(KIND_LABELS) as ExerciseKind[]).map((k) => (
             <button
               key={k}

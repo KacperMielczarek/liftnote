@@ -72,7 +72,7 @@ export function WorkoutScreen({ onRest }: { onRest: (rest: RestState | null) => 
         <div className="flex items-center justify-between">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wide text-muted">Trwa trening</div>
-            <div className="text-xl font-extrabold">{active.dayName}</div>
+            <div className="font-display text-3xl font-extrabold uppercase leading-none">{active.dayName}</div>
           </div>
           <div className="text-right">
             <Elapsed since={active.startedAt} />
@@ -81,8 +81,8 @@ export function WorkoutScreen({ onRest }: { onRest: (rest: RestState | null) => 
             </div>
           </div>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${(doneCount / Math.max(1, totalCount)) * 100}%` }} />
+        <div className="mt-2 h-1.5 overflow-hidden rounded-none bg-line">
+          <div className="h-full rounded-none bg-accent transition-[width]" style={{ width: `${(doneCount / Math.max(1, totalCount)) * 100}%` }} />
         </div>
       </div>
 
@@ -124,7 +124,7 @@ function Elapsed({ since }: { since: number }) {
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [])
-  return <div className="text-xl font-bold tabular-nums">{formatClock((now - since) / 1000)}</div>
+  return <div className="font-display text-3xl font-bold leading-none tabular-nums">{formatClock((now - since) / 1000)}</div>
 }
 
 function ExerciseCard({
@@ -150,25 +150,25 @@ function ExerciseCard({
   return (
     <Card className={allDone ? 'border-accent/60' : ''}>
       <div className="mb-3 flex items-start gap-3">
-        <div className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold ${allDone ? 'bg-accent text-accent-ink' : 'bg-accent-soft text-accent'}`}>
+        <div className={`grid size-8 shrink-0 place-items-center rounded-md text-sm font-bold ${allDone ? 'bg-accent text-accent-ink' : 'bg-accent-soft text-accent'}`}>
           {allDone ? <Icon name="check" className="size-4" /> : index + 1}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-bold leading-tight">{ex.name}</h3>
+          <h3 className="text-2xl font-bold leading-none">{ex.name}</h3>
           <div className="mt-0.5 text-sm text-muted">
             Cel: {planned ? `${planned.targetSets} × ${planned.targetReps}` : `${ex.sets.length} serie`}
             {planned && ` · przerwa ${formatClock(planned.restSeconds)}`}
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold">
             {last ? (
-              <span className="rounded-full bg-line/70 px-2.5 py-1">
+              <span className="rounded-sm bg-line/70 px-2.5 py-1">
                 Ostatnio: {formatSets(last.sets, ex.kind)}
               </span>
             ) : (
-              <span className="rounded-full bg-line/70 px-2.5 py-1 text-muted">Pierwszy raz</span>
+              <span className="rounded-sm bg-line/70 px-2.5 py-1 text-muted">Pierwszy raz</span>
             )}
             {ex.kind === 'weight' && rec.maxWeight > 0 && (
-              <span className="flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-gold">
+              <span className="flex items-center gap-1 rounded-sm bg-gold/15 px-2.5 py-1 text-gold">
                 <Icon name="trophy" className="size-3.5" /> {rec.maxWeight} kg
               </span>
             )}
@@ -178,7 +178,7 @@ function ExerciseCard({
 
       <div className="-mx-2 space-y-1.5">
         {ex.sets.map((s, j) => (
-          <div key={j} className={`flex items-center gap-1.5 rounded-2xl p-1 transition ${s.done ? 'bg-accent-soft' : ''}`}>
+          <div key={j} className={`flex items-center gap-1.5 rounded-md border-l-[3px] p-1 transition ${s.done ? 'border-accent bg-accent-soft' : 'border-transparent'}`}>
             <span className="w-4 shrink-0 text-center text-sm font-bold text-muted">{j + 1}</span>
             {ex.kind === 'weight' && (
               <Stepper value={s.weight} step={2.5} suffix="kg" label={`Seria ${j + 1} ciężar`} onChange={(v) => onSet(j, { weight: v })} />
@@ -195,7 +195,7 @@ function ExerciseCard({
               onClick={() => onToggle(j)}
               aria-pressed={s.done}
               aria-label={`Seria ${j + 1} zrobiona`}
-              className={`grid h-14 w-[52px] shrink-0 place-items-center rounded-2xl border-2 transition active:scale-90 ${
+              className={`grid h-14 w-[52px] shrink-0 place-items-center rounded-lg border-2 transition active:scale-90 ${
                 s.done ? 'border-accent bg-accent text-accent-ink' : 'border-line text-muted'
               }`}
             >
@@ -227,17 +227,15 @@ function DayPicker() {
   return (
     <div className="pb-28">
       <div className="flex items-center justify-between px-1 pt-2">
-        <div className="flex items-center gap-1.5 text-sm font-extrabold tracking-tight text-accent">
-          <span className="grid size-6 place-items-center rounded-lg bg-accent text-accent-ink">
-            <Icon name="dumbbell" className="size-4" />
-          </span>
+        <div className="flex items-center gap-2 font-display text-lg font-extrabold uppercase tracking-wider">
+          <span className="size-3 bg-accent" />
           Liftnote
         </div>
         {auth.user && <SyncBadge compact />}
       </div>
-      <ScreenTitle title={greeting()} subtitle={formatDate(Date.now(), true)} />
+      <ScreenTitle title={dayName()} subtitle={formatDate(Date.now(), true).replace(/^[^,]+, /, "")} />
       {data.workouts.length > 0 && <ActivityCard />}
-      {data.days.length > 0 && <h2 className="mb-2 px-1 text-sm font-bold uppercase tracking-wide text-muted">Wybierz dzień</h2>}
+      {data.days.length > 0 && <h2 className="mb-2 px-1 text-base font-semibold text-muted">Wybierz dzień</h2>}
       {data.days.length === 0 && (
         <Card className="text-center text-muted">Nie masz jeszcze planu. Dodaj dzień w zakładce „Plan”.</Card>
       )}
@@ -249,12 +247,12 @@ function DayPicker() {
             <Card key={day.id} className={isNext ? 'border-accent/60' : ''}>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h2 className="text-2xl font-extrabold">{day.name}</h2>
+                  <h2 className="text-4xl font-extrabold leading-none">{day.name}</h2>
                   <p className="text-sm text-muted">
                     {day.exercises.length} ćwiczeń · {last ? `ostatnio ${formatDate(last.startedAt)}` : 'jeszcze nie robiony'}
                   </p>
                 </div>
-                {isNext && <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent">Następny</span>}
+                {isNext && <span className="rounded-sm bg-accent px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-accent-ink">Następny</span>}
               </div>
               <p className="mt-2 line-clamp-2 text-sm text-muted">{day.exercises.map((e) => e.name).join(' · ')}</p>
               <button
@@ -272,12 +270,8 @@ function DayPicker() {
   )
 }
 
-function greeting(): string {
-  const h = new Date().getHours()
-  if (h < 5) return 'Nocny trening?'
-  if (h < 12) return 'Dzień dobry'
-  if (h < 18) return 'Cześć'
-  return 'Dobry wieczór'
+function dayName(): string {
+  return new Date().toLocaleDateString('pl-PL', { weekday: 'long' })
 }
 
 function Summary({ workout, records, onClose }: { workout: Workout; records: NewRecord[]; onClose: () => void }) {
@@ -292,15 +286,15 @@ function Summary({ workout, records, onClose }: { workout: Workout; records: New
       <p className="mb-6 text-center text-muted">{workout.dayName} · {formatDate(workout.startedAt)}</p>
 
       <div className="mb-4 grid grid-cols-3 gap-2">
-        <div className="rounded-2xl border border-line bg-card p-3 text-center">
+        <div className="rounded-lg border border-line bg-card p-3 text-center">
           <div className="text-xl font-bold">{formatDuration((workout.finishedAt ?? 0) - workout.startedAt)}</div>
           <div className="text-xs text-muted">czas</div>
         </div>
-        <div className="rounded-2xl border border-line bg-card p-3 text-center">
+        <div className="rounded-lg border border-line bg-card p-3 text-center">
           <div className="text-xl font-bold">{countDoneSets(workout)}</div>
           <div className="text-xs text-muted">serii</div>
         </div>
-        <div className="rounded-2xl border border-line bg-card p-3 text-center">
+        <div className="rounded-lg border border-line bg-card p-3 text-center">
           <div className="text-xl font-bold">{formatVolume(workoutVolume(workout))}</div>
           <div className="text-xs text-muted">objętość</div>
         </div>

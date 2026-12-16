@@ -65,18 +65,15 @@ export function AuthScreen() {
 
   return (
     <div className="relative mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-[calc(env(safe-area-inset-top)+2rem)]">
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-80 bg-[radial-gradient(60%_60%_at_50%_0%,var(--accent-soft),transparent)]" />
-
-      <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 grid size-16 place-items-center rounded-[1.4rem] bg-accent text-accent-ink shadow-lg shadow-accent/20">
-          <Icon name="dumbbell" className="size-9" />
-        </div>
-        <h1 className="text-4xl font-extrabold tracking-tight">Liftnote</h1>
-        <p className="mt-1 text-muted">Twój dziennik treningowy. Na każdym urządzeniu.</p>
+      
+      <div className="mb-8 mt-6">
+        <div className="mb-3 h-1.5 w-12 bg-accent" />
+        <h1 className="text-7xl font-extrabold">Liftnote</h1>
+        <p className="mt-2 text-lg text-muted">Dziennik treningowy. Zapisz serię, zobacz postęp.</p>
       </div>
 
-      <form onSubmit={submit} className="rounded-3xl border border-line bg-card p-5 shadow-sm">
-        <h2 className="mb-4 text-xl font-bold">{titles[mode]}</h2>
+      <form onSubmit={submit} className="rounded-xl border border-line bg-card p-5">
+        <h2 className="mb-4 text-3xl font-bold">{titles[mode]}</h2>
 
         <label className="mb-3 block">
           <span className="mb-1 block text-sm font-semibold text-muted">E-mail</span>
@@ -184,7 +181,7 @@ export function NewPasswordScreen() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5">
-      <form onSubmit={submit} className="rounded-3xl border border-line bg-card p-5">
+      <form onSubmit={submit} className="rounded-xl border border-line bg-card p-5">
         <h2 className="mb-4 text-xl font-bold">Ustaw nowe hasło</h2>
         <input
           type="password"

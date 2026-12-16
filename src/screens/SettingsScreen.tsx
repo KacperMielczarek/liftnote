@@ -38,7 +38,7 @@ export function SettingsScreen() {
           {auth.user ? (
             <>
               <div className="flex items-center gap-3">
-                <div className="grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft text-lg font-extrabold uppercase text-accent">
+                <div className="grid size-12 shrink-0 place-items-center rounded-md bg-accent-soft text-lg font-extrabold uppercase text-accent">
                   {auth.user.email?.[0] ?? <Icon name="user" />}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -67,12 +67,12 @@ export function SettingsScreen() {
       )}
 
       <Section title="Wygląd">
-        <div className="grid grid-cols-3 gap-1 rounded-2xl border border-line p-1">
+        <div className="grid grid-cols-3 gap-1 rounded-lg border border-line p-1">
           {THEMES.map(([value, label]) => (
             <button
               key={value}
               onClick={() => update((d) => ({ ...d, settings: { ...d.settings, theme: value } }))}
-              className={`rounded-xl py-2.5 font-semibold ${data.settings.theme === value ? 'bg-accent text-accent-ink' : 'text-muted'}`}
+              className={`rounded-md py-2.5 font-semibold ${data.settings.theme === value ? 'bg-accent text-accent-ink' : 'text-muted'}`}
             >
               {label}
             </button>
@@ -146,7 +146,7 @@ export function SettingsScreen() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-5">
-      <h2 className="mb-2 px-1 text-sm font-bold uppercase tracking-wide text-muted">{title}</h2>
+      <h2 className="mb-2 px-1 text-base font-semibold text-muted">{title}</h2>
       <Card>{children}</Card>
     </section>
   )

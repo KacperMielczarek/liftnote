@@ -73,7 +73,7 @@ export default function App() {
 
       <RestTimer rest={rest} sound={data.settings.sound} onChange={onRest} />
 
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/85 backdrop-blur-xl">
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg">
         <div className="mx-auto grid h-[4.5rem] max-w-lg grid-cols-5">
           {TABS.map((t) => {
             const selected = tab === t.id
@@ -83,13 +83,12 @@ export default function App() {
                 key={t.id}
                 onClick={() => go(t.id)}
                 aria-current={selected ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold ${selected ? 'text-accent' : 'text-muted'}`}
+                className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold uppercase tracking-wide ${selected ? 'text-ink' : 'text-muted'}`}
               >
-                <span className={`grid h-8 w-14 place-items-center rounded-full ${selected ? 'bg-accent-soft' : ''}`}>
-                  <Icon name={t.icon} className="size-6" />
-                </span>
+                {selected && <span className="absolute inset-x-5 top-0 h-[3px] bg-accent" />}
+                <Icon name={t.icon} className="size-6" />
                 {t.label}
-                {live && <span className="absolute right-1/4 top-2 size-2.5 rounded-full bg-accent ring-2 ring-bg" />}
+                {live && <span className="absolute right-1/4 top-2.5 size-2.5 rounded-full bg-accent ring-2 ring-bg" />}
               </button>
             )
           })}

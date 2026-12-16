@@ -70,27 +70,27 @@ export function RestTimer({
 
   return (
     <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg px-3">
-      <div className={`relative overflow-hidden rounded-3xl border shadow-2xl ${finished ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-card'}`}>
+      <div className={`relative overflow-hidden rounded-xl border shadow-2xl ${finished ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-card'}`}>
         <div className="absolute inset-y-0 left-0 bg-accent/15 transition-[width] duration-300" style={{ width: `${progress * 100}%` }} />
         <div className="relative flex items-center gap-2 px-4 py-3">
           <Icon name="timer" className="size-6 shrink-0" />
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold uppercase tracking-wide opacity-70">{finished ? 'Koniec przerwy' : 'Przerwa'}</div>
-            <div className="text-3xl font-extrabold leading-none" aria-live="polite">
+            <div className="font-display text-5xl font-bold leading-none" aria-live="polite">
               {finished ? 'Działaj!' : formatClock(left)}
             </div>
           </div>
           {!finished && (
             <>
-              <button onClick={() => shift(-15)} className="rounded-xl border border-line px-3 py-2.5 font-bold" aria-label="Skróć o 15 sekund">
+              <button onClick={() => shift(-15)} className="rounded-md border border-line px-3 py-2.5 font-bold" aria-label="Skróć o 15 sekund">
                 −15
               </button>
-              <button onClick={() => shift(15)} className="rounded-xl border border-line px-3 py-2.5 font-bold" aria-label="Wydłuż o 15 sekund">
+              <button onClick={() => shift(15)} className="rounded-md border border-line px-3 py-2.5 font-bold" aria-label="Wydłuż o 15 sekund">
                 +15
               </button>
             </>
           )}
-          <button onClick={() => onChange(null)} className="rounded-xl px-2 py-2.5" aria-label="Zamknij timer">
+          <button onClick={() => onChange(null)} className="rounded-md px-2 py-2.5" aria-label="Zamknij timer">
             <Icon name="close" className="size-6" />
           </button>
         </div>
