@@ -225,7 +225,7 @@ function DayPicker() {
   const suggested = [...data.days].sort((a, b) => (lastByDay(a.id)?.startedAt ?? 0) - (lastByDay(b.id)?.startedAt ?? 0))[0]
 
   return (
-    <div>
+    <div className="pb-28">
       <div className="flex items-center justify-between px-1 pt-2">
         <div className="flex items-center gap-1.5 text-sm font-extrabold tracking-tight text-accent">
           <span className="grid size-6 place-items-center rounded-lg bg-accent text-accent-ink">

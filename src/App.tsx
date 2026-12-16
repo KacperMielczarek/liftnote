@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { useStore } from './store'
 import { Icon, type IconName } from './components/Icon'
 import { RestTimer, type RestState } from './components/RestTimer'
@@ -29,7 +29,23 @@ export default function App() {
   const [rest, setRest] = useState<RestState | null>(null)
   const onRest = useCallback((r: RestState | null) => setRest(r), [])
 
+  // Zakładki wpisujemy w historię przeglądarki, żeby przycisk „wstecz” w telefonie
+  // wracał do poprzedniej zakładki, a nie wychodził z aplikacji.
+  useEffect(() => {
+    history.replaceState({ tab: 'workout' }, '')
+    const onPop = (e: PopStateEvent) => {
+      const t = e.state?.tab as Tab | undefined
+      if (t) {
+        setTab(t)
+        window.scrollTo(0, 0)
+      }
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
   const go = (t: Tab) => {
+    if (t !== tab) history.pushState({ tab: t }, '')
     setTab(t)
     window.scrollTo(0, 0)
   }
