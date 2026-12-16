@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon'
 import { Stepper } from '../components/Stepper'
 import { ActivityCard } from '../components/ActivityCard'
 import { SyncBadge } from '../components/SyncBadge'
+import { Confetti } from '../components/Confetti'
 import { unlockAudio, type RestState } from '../components/RestTimer'
 import { formatClock, formatDate, formatDuration, formatVolume } from '../lib/format'
 import { findNewRecords, formatSets, lastPerformance, personalRecords, workoutVolume, type NewRecord } from '../lib/stats'
@@ -199,7 +200,7 @@ function ExerciseCard({
                 s.done ? 'border-accent bg-accent text-accent-ink' : 'border-line text-muted'
               }`}
             >
-              <Icon name="check" className="size-7" />
+              <Icon name="check" className={`size-7 ${s.done ? 'animate-tick' : ''}`} />
             </button>
           </div>
         ))}
@@ -240,11 +241,11 @@ function DayPicker() {
         <Card className="text-center text-muted">Nie masz jeszcze planu. Dodaj dzień w zakładce „Plan”.</Card>
       )}
       <div className="space-y-3">
-        {data.days.map((day) => {
+        {data.days.map((day, di) => {
           const last = lastByDay(day.id)
           const isNext = day.id === suggested?.id
           return (
-            <Card key={day.id} className={isNext ? 'border-accent/60' : ''}>
+            <Card key={day.id} className={`animate-rise ${isNext ? 'border-accent/60' : ''}`} style={{ '--d': `${120 + di * 80}ms` } as React.CSSProperties}>
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h2 className="text-4xl font-extrabold leading-none">{day.name}</h2>
@@ -277,8 +278,12 @@ function dayName(): string {
 function Summary({ workout, records, onClose }: { workout: Workout; records: NewRecord[]; onClose: () => void }) {
   const recordLabel = (r: NewRecord) =>
     r.type === 'weight' ? `${r.value} kg` : r.type === '1rm' ? `szac. 1RM ${r.value} kg` : `${r.value} powt.`
+  useEffect(() => {
+    if (records.length) navigator.vibrate?.([30, 60, 30, 60, 90])
+  }, [records.length])
   return (
     <div className="pt-6">
+      {records.length > 0 && <Confetti />}
       <div className="animate-pop mx-auto mb-4 grid size-20 place-items-center rounded-full bg-accent text-accent-ink">
         <Icon name="check" className="size-10" />
       </div>

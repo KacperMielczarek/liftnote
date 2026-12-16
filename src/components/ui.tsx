@@ -2,8 +2,12 @@ import { useState, type ReactNode } from 'react'
 
 // Wspólne klocki interfejsu, żeby ekrany wyglądały spójnie.
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-xl border border-line bg-card p-4 ${className}`}>{children}</div>
+export function Card({ children, className = '', style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
+  return (
+    <div className={`rounded-xl border border-line bg-card p-4 ${className}`} style={style}>
+      {children}
+    </div>
+  )
 }
 
 export function ScreenTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {

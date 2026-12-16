@@ -59,7 +59,7 @@ export default function App() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-lg px-4 pt-[env(safe-area-inset-top)]">
-      <main className="pt-3">
+      <main key={tab} className="animate-rise pt-3">
         {tab === 'workout' && <WorkoutScreen onRest={onRest} />}
         {tab === 'plan' && <PlanScreen />}
         {tab === 'history' && <HistoryScreen />}
