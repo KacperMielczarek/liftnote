@@ -6,7 +6,6 @@ import { Icon } from '../components/Icon'
 import { Stepper } from '../components/Stepper'
 import { ActivityCard } from '../components/ActivityCard'
 import { SyncBadge } from '../components/SyncBadge'
-import { Confetti } from '../components/Confetti'
 import { unlockAudio, type RestState } from '../components/RestTimer'
 import { formatClock, formatDate, formatDuration, formatVolume } from '../lib/format'
 import { findNewRecords, formatSets, lastPerformance, personalRecords, workoutVolume, type NewRecord } from '../lib/stats'
@@ -283,7 +282,6 @@ function Summary({ workout, records, onClose }: { workout: Workout; records: New
   }, [records.length])
   return (
     <div className="pt-6">
-      {records.length > 0 && <Confetti />}
       <div className="animate-pop mx-auto mb-4 grid size-20 place-items-center rounded-full bg-accent text-accent-ink">
         <Icon name="check" className="size-10" />
       </div>
@@ -306,7 +304,7 @@ function Summary({ workout, records, onClose }: { workout: Workout; records: New
       </div>
 
       {records.length > 0 && (
-        <Card className="mb-4 border-gold/50 bg-gold/10">
+        <Card className="animate-stamp mb-4 border-gold/60 bg-gold/10">
           <div className="mb-2 flex items-center gap-2 font-extrabold text-gold">
             <Icon name="trophy" className="size-6" /> {records.length === 1 ? 'Nowy rekord!' : `Nowe rekordy: ${records.length}`}
           </div>

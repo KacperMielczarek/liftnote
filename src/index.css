@@ -81,6 +81,11 @@ h1 { line-height: 0.95; }
   from { transform: scale(0); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
+@keyframes stamp {
+  0% { transform: scale(1.18); opacity: 0; }
+  60% { transform: scale(0.98); opacity: 1; }
+  100% { transform: scale(1); }
+}
 @keyframes tick {
   0% { transform: scale(1); }
   35% { transform: scale(1.22); }
@@ -88,8 +93,9 @@ h1 { line-height: 0.95; }
 }
 .animate-rise { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
 .animate-cell { animation: cell-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: var(--d, 0ms); }
+.animate-stamp { animation: stamp 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) 0.35s both; }
 .animate-tick { animation: tick 0.3s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise, .animate-cell, .animate-tick, .animate-pop { animation: none; }
+  .animate-rise, .animate-cell, .animate-tick, .animate-pop, .animate-stamp { animation: none; }
 }
