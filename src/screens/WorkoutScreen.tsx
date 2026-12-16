@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { motion } from 'motion/react'
 import { useStore } from '../store'
 import type { SetEntry, Workout, WorkoutExercise } from '../types'
 import { Card, ConfirmButton, ScreenTitle, btn } from '../components/ui'
@@ -190,17 +191,19 @@ function ExerciseCard({
               label={`Seria ${j + 1} ${repsLabel}`}
               onChange={(v) => onSet(j, { reps: v })}
             />
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.88 }}
+              transition={{ type: 'spring', stiffness: 600, damping: 22 }}
               onClick={() => onToggle(j)}
               aria-pressed={s.done}
               aria-label={`Seria ${j + 1} zrobiona`}
-              className={`grid h-14 w-[52px] shrink-0 place-items-center rounded-lg border-2 transition active:scale-90 ${
+              className={`grid h-14 w-[52px] shrink-0 place-items-center rounded-lg border-2 transition ${
                 s.done ? 'border-accent bg-accent text-accent-ink' : 'border-line text-muted'
               }`}
             >
               <Icon name="check" className={`size-7 ${s.done ? 'animate-tick' : ''}`} />
-            </button>
+            </motion.button>
           </div>
         ))}
       </div>

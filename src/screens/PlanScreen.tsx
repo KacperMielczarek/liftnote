@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Reorder, useDragControls } from 'motion/react'
 import { useStore } from '../store'
 import type { Day, Exercise, ExerciseKind } from '../types'
 import { Card, ConfirmButton, ScreenTitle, btn, input } from '../components/ui'
@@ -57,38 +58,33 @@ export function PlanScreen() {
               </button>
             </div>
 
-            <ul className="divide-y divide-line">
-              {day.exercises.map((ex, i) =>
-                editing === ex.id ? (
-                  <li key={ex.id} className="py-3">
+            <Reorder.Group
+              as="ul"
+              axis="y"
+              values={day.exercises}
+              onReorder={(order) => changeDay(day.id, (x) => ({ ...x, exercises: order }))}
+              className="divide-y divide-line"
+            >
+              {day.exercises.map((ex) => (
+                <ExerciseRow key={ex.id} ex={ex} editing={editing === ex.id}>
+                  {editing === ex.id ? (
                     <ExerciseEditor
                       exercise={ex}
                       onChange={(next) => changeDay(day.id, (x) => ({ ...x, exercises: x.exercises.map((e) => (e.id === ex.id ? next : e)) }))}
                       onDelete={() => changeDay(day.id, (x) => ({ ...x, exercises: x.exercises.filter((e) => e.id !== ex.id) }))}
                       onClose={() => setEditing(null)}
                     />
-                  </li>
-                ) : (
-                  <li key={ex.id} className="flex items-center gap-1 py-2.5">
+                  ) : (
                     <button onClick={() => setEditing(ex.id)} className="min-w-0 flex-1 text-left">
                       <div className="truncate font-semibold">{ex.name}</div>
                       <div className="text-sm text-muted">
                         {ex.targetSets} × {ex.targetReps} · przerwa {formatClock(ex.restSeconds)}
                       </div>
                     </button>
-                    <button onClick={() => changeDay(day.id, (x) => ({ ...x, exercises: move(x.exercises, i, -1) }))} className={btn.ghost} aria-label="W górę">
-                      <Icon name="up" className="size-4" />
-                    </button>
-                    <button onClick={() => changeDay(day.id, (x) => ({ ...x, exercises: move(x.exercises, i, 1) }))} className={btn.ghost} aria-label="W dół">
-                      <Icon name="down" className="size-4" />
-                    </button>
-                    <button onClick={() => setEditing(ex.id)} className={btn.ghost} aria-label="Edytuj">
-                      <Icon name="edit" className="size-4" />
-                    </button>
-                  </li>
-                ),
-              )}
-            </ul>
+                  )}
+                </ExerciseRow>
+              ))}
+            </Reorder.Group>
 
             <div className="mt-3 flex gap-2">
               <button onClick={() => addExercise(day.id)} className={`${btn.secondary} flex-1`}>
@@ -116,6 +112,34 @@ export function PlanScreen() {
   )
 }
 
+/** Wiersz ćwiczenia: chwyć za uchwyt po prawej i przeciągnij w górę lub w dół. */
+function ExerciseRow({ ex, editing, children }: { ex: Exercise; editing: boolean; children: React.ReactNode }) {
+  const controls = useDragControls()
+  return (
+    <Reorder.Item
+      as="li"
+      value={ex}
+      dragListener={false}
+      dragControls={controls}
+      layout="position"
+      transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+      whileDrag={{ scale: 1.02, boxShadow: '0 12px 30px rgba(0,0,0,0.35)', zIndex: 10 }}
+      className={`relative flex items-center gap-1 bg-card ${editing ? 'py-3' : 'py-2.5'}`}
+    >
+      {children}
+      {!editing && (
+        <button
+          onPointerDown={(e) => controls.start(e)}
+          className="grid size-11 shrink-0 cursor-grab touch-none place-items-center text-muted active:cursor-grabbing"
+          aria-label={`Przeciągnij: ${ex.name}`}
+        >
+          <Icon name="grip" className="size-6" />
+        </button>
+      )}
+    </Reorder.Item>
+  )
+}
+
 function ExerciseEditor({
   exercise,
   onChange,
@@ -129,7 +153,7 @@ function ExerciseEditor({
 }) {
   const set = (patch: Partial<Exercise>) => onChange({ ...exercise, ...patch })
   return (
-    <div className="space-y-3 rounded-lg bg-bg p-3">
+    <div className="w-full space-y-3 rounded-lg bg-bg p-3">
       <label className="block">
         <span className="mb-1 block text-xs font-semibold text-muted">Nazwa</span>
         <input autoFocus value={exercise.name} onChange={(e) => set({ name: e.target.value })} className={input} />

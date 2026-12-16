@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import { Icon } from './Icon'
 
 /**
@@ -23,9 +24,9 @@ export function Stepper({
   const [text, setText] = useState<string | null>(null)
   return (
     <div className="flex min-w-0 flex-1 items-stretch overflow-hidden rounded-lg border border-line bg-bg">
-      <button type="button" onClick={() => set(value - step)} className="grid w-9 shrink-0 place-items-center text-muted active:bg-line" aria-label={`${label} mniej`}>
+      <motion.button type="button" whileTap={{ scale: 0.82 }} transition={{ type: 'spring', stiffness: 600, damping: 20 }} onClick={() => set(value - step)} className="grid w-9 shrink-0 place-items-center text-muted active:bg-line" aria-label={`${label} mniej`}>
         <Icon name="minus" className="size-5" />
-      </button>
+      </motion.button>
       <label className="flex min-w-0 flex-1 flex-col items-center justify-center py-1">
         <input
           inputMode="decimal"
@@ -42,9 +43,9 @@ export function Stepper({
         />
         <span className="-mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">{suffix}</span>
       </label>
-      <button type="button" onClick={() => set(value + step)} className="grid w-9 shrink-0 place-items-center text-muted active:bg-line" aria-label={`${label} więcej`}>
+      <motion.button type="button" whileTap={{ scale: 0.82 }} transition={{ type: 'spring', stiffness: 600, damping: 20 }} onClick={() => set(value + step)} className="grid w-9 shrink-0 place-items-center text-muted active:bg-line" aria-label={`${label} więcej`}>
         <Icon name="plus" className="size-5" />
-      </button>
+      </motion.button>
     </div>
   )
 }

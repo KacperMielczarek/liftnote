@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { useStore } from './store'
+import { motion } from 'motion/react'
 import { Icon, type IconName } from './components/Icon'
 import { RestTimer, type RestState } from './components/RestTimer'
 import { WorkoutScreen } from './screens/WorkoutScreen'
@@ -85,7 +86,9 @@ export default function App() {
                 aria-current={selected ? 'page' : undefined}
                 className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold uppercase tracking-wide ${selected ? 'text-ink' : 'text-muted'}`}
               >
-                {selected && <span className="absolute inset-x-5 top-0 h-[3px] bg-accent" />}
+                {selected && (
+                  <motion.span layoutId="nav-indicator" transition={{ type: 'spring', stiffness: 500, damping: 38 }} className="absolute inset-x-5 top-0 h-[3px] bg-accent" />
+                )}
                 <Icon name={t.icon} className="size-6" />
                 {t.label}
                 {live && <span className="absolute right-1/4 top-2.5 size-2.5 rounded-full bg-accent ring-2 ring-bg" />}
